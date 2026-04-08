@@ -1,73 +1,60 @@
-# React + TypeScript + Vite
+# ART Kit Analyzer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web-based tool that uses computer vision to analyze Antigen Rapid Test (ART) kit results from photos. Upload or capture a photo of your test kit, and the app will detect the control (C) and test (T) lines, extract color data, and determine whether the result is positive or negative.
 
-Currently, two official plugins are available:
+**Disclaimer:** This tool is for informational purposes only. Always verify results visually and follow official health guidelines.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## How It Works
 
-## React Compiler
+1. **Upload or Capture** — Take a photo of your ART kit using the camera or upload an existing image.
+2. **Image Processing** — OpenCV.js (runs entirely in-browser) performs:
+   - Blur detection (Laplacian variance)
+   - Low contrast detection and CLAHE enhancement
+   - Red/pink color masking in HSV space to identify test lines
+   - Horizontal/vertical band detection via projection analysis
+   - C-line and T-line identification based on position and strength
+3. **Results** — The app displays:
+   - An annotated image highlighting detected C and T lines
+   - A cropped view of the T-line region
+   - RGB and HSV hue histograms of the detected line
+   - Statistics: dominant color, mean RGB, red/pink pixel percentage
+   - Positive/negative status based on T-line detection
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- **React 19** + **TypeScript**
+- **Vite** for build tooling
+- **OpenCV.js 4.9** for image processing (loaded from CDN, runs client-side)
+- **Recharts** for histogram visualization
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting Started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Build
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build
 ```
+
+Output is in `dist/`, ready for static hosting.
+
+## Deployment
+
+Works with any static hosting provider. For Vercel:
+
+```bash
+npm i -g vercel
+vercel
+```
+
+## Limitations
+
+- Best results with well-lit, in-focus photos of a single test kit
+- Very faint T-lines may not be detected
+- Processing happens entirely in the browser — no data is sent to any server
